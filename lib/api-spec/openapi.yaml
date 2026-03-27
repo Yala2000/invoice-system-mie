@@ -1,22 +1,31 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Billing Management System API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: clients
+    description: Client management
+  - name: articles
+    description: Product/service catalog
+  - name: invoices
+    description: Invoice management
+  - name: sales
+    description: Sales management
+  - name: exports
+    description: Data exports
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +33,470 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /clients:
+    get:
+      operationId: listClients
+      tags: [clients]
+      summary: List all clients
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of clients
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Client"
+    post:
+      operationId: createClient
+      tags: [clients]
+      summary: Create a new client
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateClientInput"
+      responses:
+        "201":
+          description: Client created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Client"
+
+  /clients/{id}:
+    get:
+      operationId: getClient
+      tags: [clients]
+      summary: Get a client by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Client found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClientWithHistory"
+        "404":
+          description: Client not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updateClient
+      tags: [clients]
+      summary: Update a client
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateClientInput"
+      responses:
+        "200":
+          description: Client updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Client"
+    delete:
+      operationId: deleteClient
+      tags: [clients]
+      summary: Delete a client
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Client deleted
+
+  /articles:
+    get:
+      operationId: listArticles
+      tags: [articles]
+      summary: List all articles
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of articles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Article"
+    post:
+      operationId: createArticle
+      tags: [articles]
+      summary: Create a new article
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateArticleInput"
+      responses:
+        "201":
+          description: Article created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Article"
+
+  /articles/{id}:
+    get:
+      operationId: getArticle
+      tags: [articles]
+      summary: Get an article by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Article found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Article"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updateArticle
+      tags: [articles]
+      summary: Update an article
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateArticleInput"
+      responses:
+        "200":
+          description: Article updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Article"
+    delete:
+      operationId: deleteArticle
+      tags: [articles]
+      summary: Delete an article
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Article deleted
+
+  /invoices:
+    get:
+      operationId: listInvoices
+      tags: [invoices]
+      summary: List all invoices
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [draft, pending, paid, cancelled]
+        - name: clientId
+          in: query
+          schema:
+            type: integer
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of invoices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Invoice"
+    post:
+      operationId: createInvoice
+      tags: [invoices]
+      summary: Create a new invoice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateInvoiceInput"
+      responses:
+        "201":
+          description: Invoice created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+        "400":
+          description: Validation error (e.g. insufficient stock)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /invoices/{id}:
+    get:
+      operationId: getInvoice
+      tags: [invoices]
+      summary: Get an invoice by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Invoice found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InvoiceDetail"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updateInvoice
+      tags: [invoices]
+      summary: Update a draft invoice
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateInvoiceInput"
+      responses:
+        "200":
+          description: Invoice updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+        "400":
+          description: Cannot modify locked invoice
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteInvoice
+      tags: [invoices]
+      summary: Delete a draft invoice
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Invoice deleted
+        "400":
+          description: Cannot delete locked invoice
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /invoices/{id}/status:
+    patch:
+      operationId: updateInvoiceStatus
+      tags: [invoices]
+      summary: Update invoice status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateInvoiceStatusInput"
+      responses:
+        "200":
+          description: Status updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+        "400":
+          description: Invalid status transition
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /invoices/{id}/credit-note:
+    post:
+      operationId: createCreditNote
+      tags: [invoices]
+      summary: Create a credit note for a paid/validated invoice
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCreditNoteInput"
+      responses:
+        "201":
+          description: Credit note created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+
+  /invoices/{id}/pdf:
+    get:
+      operationId: getInvoicePdf
+      tags: [invoices]
+      summary: Get invoice as PDF
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: PDF file
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+
+  /invoices/{id}/print:
+    get:
+      operationId: getInvoicePrint
+      tags: [invoices]
+      summary: Get print-ready HTML view
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: HTML view
+          content:
+            text/html:
+              schema:
+                type: string
+
+  /exports/sales:
+    get:
+      operationId: exportSales
+      tags: [exports]
+      summary: Export sales data as CSV
+      parameters:
+        - name: format
+          in: query
+          schema:
+            type: string
+            enum: [csv, excel]
+            default: csv
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: Export file
+          content:
+            text/csv:
+              schema:
+                type: string
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [invoices]
+      summary: Get dashboard statistics
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +507,348 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        details:
+          type: string
+      required:
+        - error
+
+    Client:
+      type: object
+      properties:
+        id:
+          type: integer
+        nom:
+          type: string
+        email:
+          type: string
+        telephone:
+          type: string
+        adresse:
+          type: string
+        ville:
+          type: string
+        codePostal:
+          type: string
+        pays:
+          type: string
+        siret:
+          type: string
+        totalAchats:
+          type: number
+        nombreFactures:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - nom
+        - email
+        - createdAt
+
+    ClientWithHistory:
+      allOf:
+        - $ref: "#/components/schemas/Client"
+        - type: object
+          properties:
+            invoices:
+              type: array
+              items:
+                $ref: "#/components/schemas/Invoice"
+
+    CreateClientInput:
+      type: object
+      properties:
+        nom:
+          type: string
+        email:
+          type: string
+        telephone:
+          type: string
+        adresse:
+          type: string
+        ville:
+          type: string
+        codePostal:
+          type: string
+        pays:
+          type: string
+        siret:
+          type: string
+      required:
+        - nom
+        - email
+
+    Article:
+      type: object
+      properties:
+        id:
+          type: integer
+        nom:
+          type: string
+        description:
+          type: string
+        prixUnitaireHT:
+          type: number
+        tauxTVA:
+          type: number
+        stock:
+          type: integer
+        unite:
+          type: string
+        reference:
+          type: string
+        categorie:
+          type: string
+        actif:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - nom
+        - prixUnitaireHT
+        - tauxTVA
+        - stock
+        - createdAt
+
+    CreateArticleInput:
+      type: object
+      properties:
+        nom:
+          type: string
+        description:
+          type: string
+        prixUnitaireHT:
+          type: number
+        tauxTVA:
+          type: number
+        stock:
+          type: integer
+        unite:
+          type: string
+        reference:
+          type: string
+        categorie:
+          type: string
+        actif:
+          type: boolean
+      required:
+        - nom
+        - prixUnitaireHT
+        - tauxTVA
+        - stock
+
+    InvoiceLine:
+      type: object
+      properties:
+        id:
+          type: integer
+        articleId:
+          type: integer
+        articleNom:
+          type: string
+        articleReference:
+          type: string
+        description:
+          type: string
+        quantite:
+          type: number
+        prixUnitaireHT:
+          type: number
+        tauxTVA:
+          type: number
+        totalHT:
+          type: number
+        totalTVA:
+          type: number
+        totalTTC:
+          type: number
+      required:
+        - id
+        - articleId
+        - articleNom
+        - quantite
+        - prixUnitaireHT
+        - tauxTVA
+        - totalHT
+        - totalTVA
+        - totalTTC
+
+    Invoice:
+      type: object
+      properties:
+        id:
+          type: integer
+        numero:
+          type: string
+        type:
+          type: string
+          enum: [invoice, credit_note]
+        clientId:
+          type: integer
+        clientNom:
+          type: string
+        clientEmail:
+          type: string
+        statut:
+          type: string
+          enum: [draft, pending, paid, cancelled]
+        totalHT:
+          type: number
+        totalTVA:
+          type: number
+        totalTTC:
+          type: number
+        dateEmission:
+          type: string
+          format: date-time
+        dateEcheance:
+          type: string
+          format: date-time
+        dateCreation:
+          type: string
+          format: date-time
+        notes:
+          type: string
+        originalInvoiceId:
+          type: integer
+      required:
+        - id
+        - numero
+        - type
+        - clientId
+        - clientNom
+        - statut
+        - totalHT
+        - totalTVA
+        - totalTTC
+        - dateEmission
+        - dateCreation
+
+    InvoiceDetail:
+      allOf:
+        - $ref: "#/components/schemas/Invoice"
+        - type: object
+          properties:
+            lignes:
+              type: array
+              items:
+                $ref: "#/components/schemas/InvoiceLine"
+            client:
+              $ref: "#/components/schemas/Client"
+          required:
+            - lignes
+            - client
+
+    InvoiceLineInput:
+      type: object
+      properties:
+        articleId:
+          type: integer
+        quantite:
+          type: number
+        prixUnitaireHT:
+          type: number
+        description:
+          type: string
+      required:
+        - articleId
+        - quantite
+
+    CreateInvoiceInput:
+      type: object
+      properties:
+        clientId:
+          type: integer
+        lignes:
+          type: array
+          items:
+            $ref: "#/components/schemas/InvoiceLineInput"
+          minItems: 1
+        dateEcheance:
+          type: string
+          format: date-time
+        notes:
+          type: string
+        statut:
+          type: string
+          enum: [draft, pending]
+          default: draft
+      required:
+        - clientId
+        - lignes
+
+    UpdateInvoiceInput:
+      type: object
+      properties:
+        clientId:
+          type: integer
+        lignes:
+          type: array
+          items:
+            $ref: "#/components/schemas/InvoiceLineInput"
+        dateEcheance:
+          type: string
+          format: date-time
+        notes:
+          type: string
+
+    UpdateInvoiceStatusInput:
+      type: object
+      properties:
+        statut:
+          type: string
+          enum: [draft, pending, paid, cancelled]
+      required:
+        - statut
+
+    CreateCreditNoteInput:
+      type: object
+      properties:
+        raison:
+          type: string
+        lignes:
+          type: array
+          items:
+            $ref: "#/components/schemas/InvoiceLineInput"
+      required:
+        - raison
+
+    DashboardStats:
+      type: object
+      properties:
+        totalFactures:
+          type: integer
+        facturesPayees:
+          type: integer
+        facturesEnAttente:
+          type: integer
+        facturesBrouillon:
+          type: integer
+        chiffreAffaireMois:
+          type: number
+        chiffreAffaireTotal:
+          type: number
+        totalClients:
+          type: integer
+        totalArticles:
+          type: integer
+        articlesStockBas:
+          type: integer
+      required:
+        - totalFactures
+        - facturesPayees
+        - facturesEnAttente
+        - facturesBrouillon
+        - chiffreAffaireMois
+        - chiffreAffaireTotal
+        - totalClients
+        - totalArticles
+        - articlesStockBas

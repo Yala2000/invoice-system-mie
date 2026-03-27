@@ -1,0 +1,43 @@
+Le Prompt "Système de Facturation Professionnel"
+Rôle : Expert Software Architect & Django Developer.
+
+Objectif : Créer une application de gestion de facturation complète et professionnelle.
+
+Modules à générer :
+
+Gestion des Clients : Modèle avec nom, email, téléphone, adresse, et historique des achats.
+
+Catalogue d'Articles : Gestion des produits/services (nom, description, prix unitaire HT, taux de TVA, stock disponible).
+
+Gestion des Ventes : Interface pour sélectionner un client, ajouter plusieurs articles avec calcul automatique du total HT, de la TVA et du TTC.
+
+Système de Facturation : >    - Génération d'un numéro de facture unique (ex: FAC-2026-0001).
+
+Statut de paiement (Brouillon, Payée, En attente, Annulée).
+
+Exports & Impressions :
+
+Une vue HTML "Print-ready" (propre pour l'impression directe).
+
+Fonctionnalité de téléchargement en PDF (utilise django-weasyprint ou reportlab).
+
+Export des données de vente en Excel/CSV (pour la comptabilité).
+
+Exigences Techniques :
+
+Backend : Django 5.x avec Django Signals pour déduire automatiquement le stock lors d'une vente.
+
+Frontend : Interface moderne avec Tailwind CSS. Utilise des composants interactifs (comme des modales pour ajouter un client rapidement lors d'une vente).
+
+UX : Design épuré, professionnel, adapté aux tablettes et ordinateurs. Utilise des icônes claires (Heroicons).
+
+Livrables : Génère les modèles (models.py), les vues de traitement (views.py), et un template de facture esthétique avec un emplacement pour un logo transparent.
+
+💡 Ce qu'il faut surveiller pour "tous les cas possibles" :
+Puisque tu veux gérer tous les cas de figure, assure-toi que l'IA intègre ces 3 points critiques lors de la génération :
+
+La gestion des stocks : Si un client achète 10 articles, le stock doit diminuer automatiquement. Si le stock est à 0, le système doit empêcher la vente ou mettre une alerte.
+
+La modification d'une facture : Une règle d'or en informatique de gestion : une fois qu'une facture est "Validée" ou "Payée", elle ne doit plus être modifiable pour des raisons légales. On fait alors une "Facture d'avoir" en cas d'erreur.
+
+Le format du PDF : Pour que ce soit professionnel, la facture doit inclure tes informations (Nom de l'entreprise, contact) et celles du client de manière très structurée.
